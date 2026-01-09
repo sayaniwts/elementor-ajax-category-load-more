@@ -358,9 +358,6 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
             [
                 'label' => __( 'Border Color', 'textdomain' ),
                 'type' => \Elementor\Controls_Manager::COLOR,
-                'condition' => [
-                    'button_border_border!' => '',
-                ],
                 'selectors' => [
                     '{{WRAPPER}} ul.terms li:hover' => 'border-color: {{VALUE}};',
                 ],
@@ -371,12 +368,43 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
             \Elementor\Group_Control_Box_Shadow::get_type(),
             [
                 'name'     => 'button_hover_shadow',
-                'selector' => '{{WRAPPER}} button:hover',
+                'selector' => '{{WRAPPER}} ul.terms li:hover',
             ]
         );
 
         $this->end_controls_tab();
         $this->end_controls_tabs();
+
+        $this->add_control(
+            'transition_duration',
+            [
+                'label' => __( 'Transition Duration', 'textdomain' ),
+                'type'  => \Elementor\Controls_Manager::SLIDER,
+                'size_units' => [ 's', 'ms' ],
+                'range' => [
+                    's' => [
+                        'min' => 0,
+                        'max' => 3,
+                        'step' => 0.1,
+                    ],
+                    'ms' => [
+                        'min' => 0,
+                        'max' => 3000,
+                        'step' => 50,
+                    ],
+                ],
+                'default' => [
+                    'size' => 0.3,
+                    'unit' => 's',
+                ],
+                'selectors' => [
+                    '{{WRAPPER}} ul li.term,
+                    {{WRAPPER}} .seeAllBtn,
+                    {{WRAPPER}} .elementor-button' =>
+                        'transition-duration: {{SIZE}}{{UNIT}};',
+                ],
+            ]
+        );
 
 
         $this->end_controls_section();
@@ -565,6 +593,36 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
             ]
         );
 
+        $this->add_control(
+			'title_bottom_gap',
+			[
+				'label' => esc_html__( 'Bottom Gap', 'textdomain' ),
+				'type' => \Elementor\Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em', 'rem', 'custom' ],
+				'range' => [
+					'px' => [
+						'min' => 0,
+						'max' => 200,
+					],
+					'em' => [
+						'min' => 0,
+						'max' => 20,
+					],
+					'rem' => [
+						'min' => 0,
+						'max' => 20,
+					],
+				],
+				'default' => [
+					'unit' => 'px',
+					'size' => '',
+				],
+				'selectors' => [
+					'{{WRAPPER}} .term__title' => 'margin-bottom: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
         $this->end_controls_section();
 
         /**
@@ -649,6 +707,101 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
                 'selector' => '{{WRAPPER}} span.count',
             ]
         );
+
+        $this->add_control(
+			'count_bottom_gap',
+			[
+				'label' => esc_html__( 'Bottom Gap', 'textdomain' ),
+				'type' => \Elementor\Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em', 'rem', 'custom' ],
+				'range' => [
+					'px' => [
+						'min' => 0,
+						'max' => 200,
+					],
+					'em' => [
+						'min' => 0,
+						'max' => 20,
+					],
+					'rem' => [
+						'min' => 0,
+						'max' => 20,
+					],
+				],
+				'default' => [
+					'unit' => 'px',
+					'size' => '',
+				],
+				'selectors' => [
+					'{{WRAPPER}} .post_count' => 'margin-bottom: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+        $this->end_controls_section();
+
+
+        // See All Styling
+
+        $this->start_controls_section(
+            'see_all_button',
+            [
+                'label' => __( 'See All Button', 'textdomain' ),
+                'tab' => Controls_Manager::TAB_STYLE,
+            ]
+        );
+        $this->start_controls_tabs( 'see_all_button_states' );
+
+        $this->start_controls_tab(
+            'see_all_button_normal',
+            [ 'label' => __( 'Default', 'textdomain' ) ]
+        );
+
+        $this->add_group_control(
+            Group_Control_Typography::get_type(),
+            [
+                'name' => 'button_typography',
+                'selector' => '{{WRAPPER}} .seeAllBtn',
+            ]
+        );
+
+        $this->add_control(
+            'see_all_text_color',
+            [
+                'label' => __( 'Text Color', 'textdomain' ),
+                'type' => \Elementor\Controls_Manager::COLOR,
+                'default' => '',
+                'selectors' => [
+                    '{{WRAPPER}} .seeAllBtn' => 'color: {{VALUE}};',
+                ],
+            ]
+        );
+
+
+        $this->end_controls_tab();
+
+        $this->start_controls_tab(
+            'see_all_hover',
+            [ 'label' => __( 'Hover', 'textdomain' ) ]
+        );
+
+        $this->add_control(
+            'see_all_hover_text_color',
+            [
+                'label' => __( 'Text Color', 'textdomain' ),
+                'type' => \Elementor\Controls_Manager::COLOR,
+                'selectors' => [
+                    '{{WRAPPER}} .seeAllBtn:hover,
+                    {{WRAPPER}} .seeAllBtn:focus' => 'color: {{VALUE}};',
+                ],
+            ]
+        );
+
+
+        $this->end_controls_tab();
+        $this->end_controls_tabs();
+
+
 
         $this->end_controls_section();
 

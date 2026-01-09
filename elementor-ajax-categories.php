@@ -143,4 +143,3 @@ function ajax_load_more_categories() {
 
     wp_die();
 }
-
