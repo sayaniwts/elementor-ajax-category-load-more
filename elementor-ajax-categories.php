@@ -46,6 +46,7 @@ function ajax_load_more_categories() {
     $meta_field  = sanitize_text_field( $_POST['meta_field'] ?? '' );
     $hide_desc   = ( $_POST['hide_desc'] ?? '' ) === 'yes';
     $hide_count  = ( $_POST['hide_count'] ?? '' ) === 'yes';
+    $see_all_label  = sanitize_text_field( $_POST['see_all_label'] ?? '' );
     $hide_seeall = ( $_POST['hide_see_all'] ?? '' ) === 'yes';
     $desc_limit  = absint( $_POST['description_limit'] ?? 0 );
 
@@ -135,7 +136,7 @@ function ajax_load_more_categories() {
          * SEE ALL
          * ========================= */
         if ( ! $hide_seeall ) {
-            echo '<span class="seeAllBtn">See All</span>';
+            echo '<span class="seeAllBtn">'.$see_all_label.'</span>';
         }
 
         echo '</a></li>';

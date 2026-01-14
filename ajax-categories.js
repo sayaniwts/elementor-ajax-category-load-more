@@ -26,6 +26,7 @@ jQuery(function($){
         // Elementor controller flags 👇
         const hideDesc   = wrapper.attr('data-hide-desc') || '';
         const hideCount  = wrapper.attr('data-hide-count') || '';
+        const seeAllLabel = wrapper.find('span.seeAllBtn').html() || 'See all';
         const hideSeeAll = wrapper.attr('data-hide-see-all') || '';
         const descLimit  = wrapper.attr('data-description-limit') || 0;
 
@@ -65,6 +66,7 @@ jQuery(function($){
                     meta_field: metaField,
                     hide_desc: hideDesc,
                     hide_count: hideCount,
+                    see_all_label: seeAllLabel,
                     hide_see_all: hideSeeAll,
                     description_limit: descLimit
                 },

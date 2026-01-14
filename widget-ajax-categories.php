@@ -168,6 +168,24 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
             ]
         );
 
+        //See All Link Label
+        $this->add_control(
+            'see_all_label',
+            [
+                'label'       => __( 'See All Label', 'textdomain' ),
+                'type'        => Controls_Manager::TEXT,
+                'default'     => '',
+                'separator' => 'before',
+                'condition' => [
+                    'hide_see_all!' => 'yes',
+                ],
+                'description' => __( 'Modify the lable of the See All button (Default: See All)', 'textdomain' ),
+                'dynamic'     => [
+                    'active' => false, // 🔥 enables Dynamic Tags
+                ],
+            ]
+        );
+
         // Hide Load More Button
         $this->add_control(
             'hide_load_more',
@@ -191,7 +209,7 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
                 'condition' => [
                     'hide_load_more!' => 'yes',
                 ],
-                'description' => __( 'Modify the lable of the load more button (Default: Load More)', 'textdomain' ),
+                'description' => __( 'Modify the lable of the Load More button (Default: Load More)', 'textdomain' ),
                 'dynamic'     => [
                     'active' => false, // 🔥 enables Dynamic Tags
                 ],
@@ -1024,7 +1042,11 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
             : '';
         $loadmore_btn_label = ! empty( $settings['load_more_btn_label'] )
             ? $settings['load_more_btn_label']
-            : 'Load More';
+            : 'Load more';
+
+        $see_all_label = ! empty( $settings['see_all_label'] )
+            ? $settings['see_all_label']
+            : 'See all';
         ?>
 
         <div class="ajax-category-wrapper"
@@ -1092,7 +1114,7 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
                                 }
 
                                 if ( empty( $settings['hide_see_all'] ) || $settings['hide_see_all'] !== 'yes' ) {
-                                    echo '<span class="seeAllBtn">See All</span>';
+                                    echo '<span class="seeAllBtn">'.$see_all_label.'</span>';
                                 }
                                 ?>
                             </a>
