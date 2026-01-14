@@ -44,6 +44,8 @@ function ajax_load_more_categories() {
 
     // 🔥 controller options (from JS)
     $meta_field  = sanitize_text_field( $_POST['meta_field'] ?? '' );
+    $image_size = ! empty( $_POST['image_size'] ) ? sanitize_text_field( $_POST['image_size'] ) : 'thumbnail';
+    $hide_image  = ( $_POST['hide_image'] ?? '' ) === 'yes';
     $hide_desc   = ( $_POST['hide_desc'] ?? '' ) === 'yes';
     $hide_count  = ( $_POST['hide_count'] ?? '' ) === 'yes';
     $see_all_label  = sanitize_text_field( $_POST['see_all_label'] ?? '' );
@@ -78,29 +80,38 @@ function ajax_load_more_categories() {
     foreach ( $terms as $term ) {
 
         /* =========================
-         * TERM IMAGE
-         * ========================= */
-        $image = '';
+        * TERM IMAGE
+        * ========================= */
+        $thumbnail_id = '';
 
-        // ACF term image (URL return)
+        // ACF image (URL / ID)
         if ( function_exists( 'get_field' ) && $meta_field ) {
-            $image = get_field( $meta_field, $taxonomy . '_' . $term->term_id );
-        }
-
-        // Woo fallback
-        if ( empty( $image ) ) {
-            $thumbnail_id = get_term_meta( $term->term_id, 'thumbnail_id', true );
-            if ( $thumbnail_id ) {
-                $image = wp_get_attachment_url( $thumbnail_id );
+            $acf_image = get_field( $meta_field, $taxonomy . '_' . $term->term_id );
+            if ( is_numeric( $acf_image ) ) {
+                $thumbnail_id = absint( $acf_image );
+            } elseif ( is_string( $acf_image ) ) {
+                $thumbnail_id = attachment_url_to_postid( $acf_image );
             }
         }
 
-        echo '<li class="'. esc_attr( $taxonomy ) .'_term term">';
+        // Woo fallback
+        if ( empty( $thumbnail_id ) ) {
+            $thumbnail_id = get_term_meta( $term->term_id, 'thumbnail_id', true );
+        }
+
+        echo '<li class="'. esc_attr( $taxonomy ) .'_term term xxxxxxxxxxx">';
         echo '<a href="'. esc_url( get_term_link( $term ) ) .'">';
 
-        if ( $image ) {
-            echo '<img src="'. esc_url( $image ) .'" alt="'. esc_attr( $term->name ) .'">';
+        if ( ! $hide_image && $thumbnail_id ) {
+            echo wp_get_attachment_image(
+                $thumbnail_id,
+                $image_size,
+                false,
+                [ 'alt' => esc_attr( $term->name ) ]
+            );
         }
+
+        //error_log( print_r( $_POST, true ) );
 
         echo '<h2 class="term__title">'. esc_html( $term->name ) .'</h2>';
 

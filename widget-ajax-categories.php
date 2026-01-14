@@ -76,6 +76,7 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
                 'default'      => 'no',
             ]
         );
+
         
         // Hide Count
         $this->add_control(
@@ -85,6 +86,7 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
                 'type'         => Controls_Manager::SWITCHER,
                 'return_value' => 'yes',
                 'default'      => 'no',
+                'separator' => 'before',
             ]
         );
 
@@ -115,6 +117,29 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
             ]
         );
 
+        // Hide image
+        $this->add_control(
+            'no_image',
+            [
+                'label'        => __( 'Hide Term Image?', 'textdomain' ),
+                'type'         => Controls_Manager::SWITCHER,
+                'return_value' => 'yes',
+                'default'      => 'no',
+                'separator' => 'before',
+            ]
+        );
+
+        $this->add_group_control(
+            \Elementor\Group_Control_Image_Size::get_type(),
+            [
+                'name'    => 'term_image_size', // IMPORTANT: unique name
+                'default' => 'medium',
+                'condition' => [
+                    'no_image[url]!' => 'yes',
+                ],
+            ]
+        );
+
         //Custom image field meta
         $this->add_control(
             'term_image_meta',
@@ -122,10 +147,13 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
                 'label'       => __( 'Term Image Meta Field', 'textdomain' ),
                 'type'        => Controls_Manager::TEXT,
                 'default'     => '',
-                'separator' => 'before',
-                'description' => __( 'Meta field name for term image (URL return)', 'textdomain' ),
+                'condition' => [
+                    'no_image[url]!' => 'yes',
+                ],
+                'separator' => 'after',
+                'description' => __( 'Meta field name for term image (Return type: ID)', 'textdomain' ),
                 'dynamic'     => [
-                    'active' => true, // 🔥 enables Dynamic Tags
+                    'active' => true,
                 ],
             ]
         );
@@ -138,6 +166,7 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
                 'type'         => Controls_Manager::SWITCHER,
                 'return_value' => 'yes',
                 'default'      => 'no',
+                'separator' => 'before',
             ]
         );
 
@@ -1056,6 +1085,9 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
             data-hide-empty="<?php echo esc_attr( $hide_empty ? 1 : 0 ); ?>"
             data-per-page="<?php echo esc_attr( $per_page ); ?>"
             data-total="<?php echo esc_attr( $total_terms ); ?>"
+            data-meta-field="<?php echo esc_attr( $settings['term_image_meta'] ); ?>"
+            data-image-size="<?php echo esc_attr( $settings['term_image_size_size'] ); ?>"
+            data-hide-image="<?php echo esc_attr( $settings['no_image'] ?? '' ); ?>"
             data-hide-desc="<?php echo esc_attr( $settings['hide_desc'] ?? '' ); ?>"
             data-hide-count="<?php echo esc_attr( $settings['hide_count'] ?? '' ); ?>"
             data-hide-see-all="<?php echo esc_attr( $settings['hide_see_all'] ?? '' ); ?>"
@@ -1065,24 +1097,24 @@ class Elementor_Ajax_Categories_Widget extends Widget_Base {
             <ul class="<?php echo esc_attr( $taxonomy ); ?>_terms terms elementor-grid">
                 <?php if ( $terms && ! is_wp_error( $terms ) ) :
                     foreach ( $terms as $term ) :
-                        $image = '';
+                        $thumbnail_id = '';
                         if ( function_exists( 'get_field' ) && $meta_field ) {
-                            $image = get_field( $meta_field, $taxonomy . '_' . $term->term_id );
+                            $thumbnail_id = get_field( $meta_field, $taxonomy . '_' . $term->term_id );
                         }
 
                         // Optional Woo fallback
-                        if ( empty( $image ) ) {
+                        if ( empty( $meta_field ) ) {
                             $thumbnail_id = get_term_meta( $term->term_id, 'thumbnail_id', true );
-                            if ( $thumbnail_id ) {
-                                $image = wp_get_attachment_url( $thumbnail_id );
-                            }
+                            // if ( $thumbnail_id ) {
+                            //     $image = wp_get_attachment_url( $thumbnail_id );
+                            // }
                         }
                         
                         ?>
                         <li class="<?php echo esc_attr( $taxonomy ); ?>_term term">
                             <a href="<?php echo esc_url( get_term_link( $term ) ); ?>">
-                                <?php if ( $image ) : ?>
-                                    <img src="<?php echo esc_url( $image ); ?>" alt="<?php echo esc_attr( $term->name ); ?>">
+                                <?php if ( ( empty( $settings['no_image'] ) || $settings['no_image'] !== 'yes' ) && $thumbnail_id ) : ?>
+                                    <?php echo wp_get_attachment_image( $thumbnail_id, $settings['term_image_size_size'] ); ?>
                                 <?php endif;
                                 echo '<h2 class="term__title">';
                                 echo esc_html( $term->name );

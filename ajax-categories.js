@@ -24,6 +24,8 @@ jQuery(function($){
         const metaField  = wrapper.attr('data-meta-field') || '';
 
         // Elementor controller flags 👇
+        const term_image_size  = wrapper.attr('data-image-size');
+        const hideImage  = wrapper.attr('data-hide-image') || '';
         const hideDesc   = wrapper.attr('data-hide-desc') || '';
         const hideCount  = wrapper.attr('data-hide-count') || '';
         const seeAllLabel = wrapper.find('span.seeAllBtn').html() || 'See all';
@@ -64,6 +66,8 @@ jQuery(function($){
 
                     // 🔥 pass controller settings
                     meta_field: metaField,
+                    image_size: term_image_size,
+                    hide_image: hideImage,
                     hide_desc: hideDesc,
                     hide_count: hideCount,
                     see_all_label: seeAllLabel,
